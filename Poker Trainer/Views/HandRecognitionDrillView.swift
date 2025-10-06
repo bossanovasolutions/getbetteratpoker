@@ -16,6 +16,7 @@ struct HandRecognitionDrillView: View {
     @State private var feedbackExplanation: String?
 
     private let handComparisonController = HandComparisonController()
+    private let handEvaluationController = HandEvaluationController()
     private let progressController = ProgressController()
     private let storageController = StorageController()
 
@@ -57,14 +58,28 @@ struct HandRecognitionDrillView: View {
 
                     // Display hands vertically
                     VStack(spacing: AppSpacing.lg) {
+                        // Show board for levels 2 and 3
+                        if let board = currentPair.board {
+                            BoardDisplay(board: board)
+                        }
+
                         VStack(spacing: AppSpacing.sm) {
                             Text("Hand 1")
                                 .font(.system(size: AppFontSize.body, design: .monospaced))
                                 .foregroundColor(.appTextSecondary)
 
-                            HStack(spacing: AppSpacing.xs) {
-                                ForEach(currentPair.hand1.cards.indices, id: \.self) { index in
-                                    PlayingCard(card: currentPair.hand1.cards[index])
+                            // Show hole cards for levels 2 and 3, full hand for level 1
+                            if let holeCards = currentPair.hand1HoleCards {
+                                HStack(spacing: AppSpacing.xs) {
+                                    ForEach(holeCards.indices, id: \.self) { index in
+                                        PlayingCard(card: holeCards[index])
+                                    }
+                                }
+                            } else {
+                                HStack(spacing: AppSpacing.xs) {
+                                    ForEach(currentPair.hand1.cards.indices, id: \.self) { index in
+                                        PlayingCard(card: currentPair.hand1.cards[index])
+                                    }
                                 }
                             }
 
@@ -78,9 +93,18 @@ struct HandRecognitionDrillView: View {
                                 .font(.system(size: AppFontSize.body, design: .monospaced))
                                 .foregroundColor(.appTextSecondary)
 
-                            HStack(spacing: AppSpacing.xs) {
-                                ForEach(currentPair.hand2.cards.indices, id: \.self) { index in
-                                    PlayingCard(card: currentPair.hand2.cards[index])
+                            // Show hole cards for levels 2 and 3, full hand for level 1
+                            if let holeCards = currentPair.hand2HoleCards {
+                                HStack(spacing: AppSpacing.xs) {
+                                    ForEach(holeCards.indices, id: \.self) { index in
+                                        PlayingCard(card: holeCards[index])
+                                    }
+                                }
+                            } else {
+                                HStack(spacing: AppSpacing.xs) {
+                                    ForEach(currentPair.hand2.cards.indices, id: \.self) { index in
+                                        PlayingCard(card: currentPair.hand2.cards[index])
+                                    }
                                 }
                             }
 
@@ -112,7 +136,7 @@ struct HandRecognitionDrillView: View {
         .navigationBarBackButtonHidden(false)
         .onAppear {
             if handPairs.isEmpty {
-                handPairs = HandPairBank.getShuffledLevel1Pairs()
+                loadPairsForCurrentLevel()
             }
         }
     }
@@ -154,8 +178,21 @@ struct HandRecognitionDrillView: View {
 
             if currentPairIndex >= handPairs.count {
                 currentPairIndex = 0
-                handPairs = HandPairBank.getShuffledLevel1Pairs()
+                loadPairsForCurrentLevel()
             }
+        }
+    }
+
+    private func loadPairsForCurrentLevel() {
+        switch progress.currentLevel {
+        case 1:
+            handPairs = HandPairBank.getShuffledLevel1Pairs()
+        case 2:
+            handPairs = HandPairBank.getShuffledLevel2Pairs()
+        case 3:
+            handPairs = HandPairBank.getShuffledLevel3Pairs()
+        default:
+            handPairs = HandPairBank.getShuffledLevel1Pairs()
         }
     }
 }
