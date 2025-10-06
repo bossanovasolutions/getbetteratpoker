@@ -20,6 +20,8 @@ struct PotOddsDrillView: View {
     @State private var showFeedback = false
     @State private var isCorrect = false
     @State private var feedbackExplanation: String?
+    @State private var showTip = true
+    @State private var tipScenarioCount = 0
 
     private let potOddsController = PotOddsController()
     private let progressController = ProgressController()
@@ -56,6 +58,42 @@ struct PotOddsDrillView: View {
                     }
                 }
 
+                // Beginner tip
+                if showTip {
+                    VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                        HStack {
+                            Text("💡 How to Calculate")
+                                .font(.system(size: AppFontSize.body, design: .monospaced))
+                                .foregroundColor(.appTextPrimary)
+                            Spacer()
+                            Button("Got it") {
+                                showTip = false
+                            }
+                            .font(.system(size: AppFontSize.body, design: .monospaced))
+                            .foregroundColor(.appPrimary)
+                        }
+
+                        Text("Equity = Your chance to win (25% = win 1 out of 4 times)")
+                            .font(.system(size: AppFontSize.body, design: .monospaced))
+                            .foregroundColor(.appTextSecondary)
+
+                        Text("Formula: Bet ÷ (Pot + Bet) = Required Equity")
+                            .font(.system(size: AppFontSize.body, design: .monospaced))
+                            .foregroundColor(.appTextSecondary)
+
+                        Text("Call if your equity > required equity")
+                            .font(.system(size: AppFontSize.body, design: .monospaced))
+                            .foregroundColor(.appSuccess)
+                    }
+                    .padding(AppSpacing.sm)
+                    .background(Color.appPrimary.opacity(0.1))
+                    .overlay(
+                        Rectangle()
+                            .stroke(Color.appPrimary, lineWidth: 2)
+                    )
+                    .padding(.horizontal, AppSpacing.sm)
+                }
+
                 Spacer()
 
                 if currentScenarioIndex < scenarios.count {
@@ -72,8 +110,12 @@ struct PotOddsDrillView: View {
                                 .font(.system(size: AppFontSize.content, design: .monospaced))
                                 .foregroundColor(.appTextPrimary)
 
-                            Text("Your equity: \(Int(scenario.equity * 100))%")
+                            Text("Your chance to win: \(Int(scenario.equity * 100))%")
                                 .font(.system(size: AppFontSize.header, design: .monospaced))
+                                .foregroundColor(.appPrimary)
+
+                            Text("(Equity)")
+                                .font(.system(size: AppFontSize.body, design: .monospaced))
                                 .foregroundColor(.appTextSecondary)
                         }
                         .padding(AppSpacing.md)
@@ -111,8 +153,10 @@ struct PotOddsDrillView: View {
                         // Prevent dismissing by tap
                     }
 
-                FeedbackOverlay(isCorrect: isCorrect, explanation: feedbackExplanation)
-                    .padding(AppSpacing.md)
+                FeedbackOverlay(isCorrect: isCorrect, explanation: feedbackExplanation, onDismiss: {
+                    advanceToNextScenario()
+                })
+                .padding(AppSpacing.md)
             }
         }
         .navigationBarBackButtonHidden(false)
@@ -132,14 +176,36 @@ struct PotOddsDrillView: View {
 
         let requiredEquity = Int(potOdds * 100)
         let actualEquity = Int(scenario.equity * 100)
+        let betAmount = scenario.bet
+        let totalPot = scenario.pot + scenario.bet
 
         if correct {
             feedbackExplanation = nil
         } else {
             if shouldCall {
-                feedbackExplanation = "Should Call: Need \(requiredEquity)%, have \(actualEquity)%"
+                feedbackExplanation = """
+                Should CALL
+
+                Required: \(requiredEquity)% to break even
+                Calculation: $\(betAmount) ÷ $\(totalPot) = \(requiredEquity)%
+
+                Your equity: \(actualEquity)%
+                You win this \(actualEquity) times out of 100
+
+                ✅ Profitable call (+\(actualEquity - requiredEquity)% edge)
+                """
             } else {
-                feedbackExplanation = "Should Fold: Need \(requiredEquity)%, have \(actualEquity)%"
+                feedbackExplanation = """
+                Should FOLD
+
+                Required: \(requiredEquity)% to break even
+                Calculation: $\(betAmount) ÷ $\(totalPot) = \(requiredEquity)%
+
+                Your equity: \(actualEquity)%
+                You only win this \(actualEquity) times out of 100
+
+                ❌ Losing call (-\(requiredEquity - actualEquity)% edge)
+                """
             }
         }
 
@@ -165,18 +231,32 @@ struct PotOddsDrillView: View {
             generator.notificationOccurred(.warning)
         }
 
+        // Auto-hide tip after 3 scenarios
+        if showTip {
+            tipScenarioCount += 1
+            if tipScenarioCount >= 3 {
+                showTip = false
+            }
+        }
+
         // Show feedback
         showFeedback = true
 
-        // Auto-advance
-        DispatchQueue.main.asyncAfter(deadline: .now() + (correct ? 1.0 : 2.0)) {
-            showFeedback = false
-            currentScenarioIndex += 1
-
-            if currentScenarioIndex >= scenarios.count {
-                currentScenarioIndex = 0
-                scenarios = generateLevel1Scenarios()
+        // Auto-advance only for correct answers (incorrect answers use "GOT IT!" button)
+        if correct {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                advanceToNextScenario()
             }
+        }
+    }
+
+    private func advanceToNextScenario() {
+        showFeedback = false
+        currentScenarioIndex += 1
+
+        if currentScenarioIndex >= scenarios.count {
+            currentScenarioIndex = 0
+            scenarios = generateLevel1Scenarios()
         }
     }
 

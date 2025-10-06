@@ -13,7 +13,7 @@ struct ChunkyButton: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: AppFontSize.body, design: .monospaced))
-                .foregroundColor(.appTextPrimary)
+                .foregroundColor(.appBackground)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
                 .background(Color.appPrimary)
