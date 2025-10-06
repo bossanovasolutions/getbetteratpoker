@@ -64,17 +64,19 @@ struct PotOddsDrillView: View {
                     VStack(spacing: AppSpacing.lg) {
                         // Scenario display
                         VStack(spacing: AppSpacing.md) {
-                            Text("Pot: $\(scenario.pot)")
-                                .font(.system(size: AppFontSize.content, design: .monospaced))
+                            Text("Pot: $\(scenario.pot) → Opponent bets: $\(scenario.bet)")
+                                .font(.system(size: AppFontSize.header, design: .monospaced))
                                 .foregroundColor(.appTextPrimary)
+                                .multilineTextAlignment(.center)
 
-                            Text("Bet to call: $\(scenario.bet)")
-                                .font(.system(size: AppFontSize.content, design: .monospaced))
-                                .foregroundColor(.appTextPrimary)
+                            Text("Should you call $\(scenario.bet) to win $\(scenario.pot + scenario.bet)?")
+                                .font(.system(size: AppFontSize.body, design: .monospaced))
+                                .foregroundColor(.appTextSecondary)
+                                .multilineTextAlignment(.center)
 
                             Text("Your equity: \(Int(scenario.equity * 100))%")
-                                .font(.system(size: AppFontSize.header, design: .monospaced))
-                                .foregroundColor(.appTextSecondary)
+                                .font(.system(size: AppFontSize.content, design: .monospaced))
+                                .foregroundColor(.appPrimary)
                         }
                         .padding(AppSpacing.md)
                         .background(Color.appPrimary.opacity(0.1))
@@ -137,9 +139,9 @@ struct PotOddsDrillView: View {
             feedbackExplanation = nil
         } else {
             if shouldCall {
-                feedbackExplanation = "Should Call: Need \(requiredEquity)%, have \(actualEquity)%"
+                feedbackExplanation = "Need \(requiredEquity)% to call. Calc: $\(scenario.bet) ÷ ($\(scenario.pot) + $\(scenario.bet)) = \(requiredEquity)%. You have \(actualEquity)% → Should Call!"
             } else {
-                feedbackExplanation = "Should Fold: Need \(requiredEquity)%, have \(actualEquity)%"
+                feedbackExplanation = "Need \(requiredEquity)% to call. Calc: $\(scenario.bet) ÷ ($\(scenario.pot) + $\(scenario.bet)) = \(requiredEquity)%. You only have \(actualEquity)% → Should Fold!"
             }
         }
 
@@ -182,33 +184,61 @@ struct PotOddsDrillView: View {
 
     private func generateLevel1Scenarios() -> [PotOddsScenario] {
         let scenarios = [
-            // Clear calls (equity > pot odds)
+            // Clear calls (equity > pot odds) - 20 scenarios
             PotOddsScenario(pot: 100, bet: 25, equity: 0.35),  // Need 20%, have 35%
             PotOddsScenario(pot: 100, bet: 50, equity: 0.50),  // Need 33%, have 50%
             PotOddsScenario(pot: 200, bet: 50, equity: 0.40),  // Need 20%, have 40%
             PotOddsScenario(pot: 150, bet: 50, equity: 0.35),  // Need 25%, have 35%
+            PotOddsScenario(pot: 60, bet: 20, equity: 0.35),   // Need 25%, have 35%
+            PotOddsScenario(pot: 120, bet: 30, equity: 0.25),  // Need 20%, have 25%
+            PotOddsScenario(pot: 180, bet: 60, equity: 0.30),  // Need 25%, have 30%
+            PotOddsScenario(pot: 100, bet: 100, equity: 0.55), // Need 50%, have 55%
+            PotOddsScenario(pot: 75, bet: 25, equity: 0.30),   // Need 25%, have 30%
+            PotOddsScenario(pot: 250, bet: 50, equity: 0.25),  // Need 17%, have 25%
+            PotOddsScenario(pot: 300, bet: 75, equity: 0.30),  // Need 20%, have 30%
+            PotOddsScenario(pot: 400, bet: 100, equity: 0.25), // Need 20%, have 25%
+            PotOddsScenario(pot: 50, bet: 25, equity: 0.40),   // Need 33%, have 40%
+            PotOddsScenario(pot: 160, bet: 40, equity: 0.25),  // Need 20%, have 25%
+            PotOddsScenario(pot: 220, bet: 80, equity: 0.35),  // Need 27%, have 35%
+            PotOddsScenario(pot: 140, bet: 60, equity: 0.35),  // Need 30%, have 35%
+            PotOddsScenario(pot: 350, bet: 150, equity: 0.35), // Need 30%, have 35%
+            PotOddsScenario(pot: 280, bet: 70, equity: 0.25),  // Need 20%, have 25%
+            PotOddsScenario(pot: 500, bet: 100, equity: 0.20), // Need 17%, have 20%
+            PotOddsScenario(pot: 110, bet: 55, equity: 0.40),  // Need 33%, have 40%
 
-            // Clear folds (equity < pot odds)
+            // Clear folds (equity < pot odds) - 20 scenarios
             PotOddsScenario(pot: 100, bet: 50, equity: 0.20),  // Need 33%, have 20%
             PotOddsScenario(pot: 100, bet: 75, equity: 0.25),  // Need 43%, have 25%
             PotOddsScenario(pot: 200, bet: 100, equity: 0.25), // Need 33%, have 25%
             PotOddsScenario(pot: 80, bet: 40, equity: 0.25),   // Need 33%, have 25%
-
-            // Close decisions
-            PotOddsScenario(pot: 100, bet: 25, equity: 0.25),  // Need 20%, have 25% (call)
-            PotOddsScenario(pot: 100, bet: 50, equity: 0.30),  // Need 33%, have 30% (fold)
-            PotOddsScenario(pot: 200, bet: 40, equity: 0.18),  // Need 17%, have 18% (call)
-            PotOddsScenario(pot: 150, bet: 75, equity: 0.30),  // Need 33%, have 30% (fold)
-
-            // More variety
-            PotOddsScenario(pot: 60, bet: 20, equity: 0.35),   // Need 25%, have 35%
-            PotOddsScenario(pot: 120, bet: 30, equity: 0.25),  // Need 20%, have 25%
             PotOddsScenario(pot: 90, bet: 30, equity: 0.20),   // Need 25%, have 20%
-            PotOddsScenario(pot: 180, bet: 60, equity: 0.30),  // Need 25%, have 30%
             PotOddsScenario(pot: 100, bet: 100, equity: 0.45), // Need 50%, have 45%
-            PotOddsScenario(pot: 100, bet: 100, equity: 0.55), // Need 50%, have 55%
-            PotOddsScenario(pot: 75, bet: 25, equity: 0.30),   // Need 25%, have 30%
-            PotOddsScenario(pot: 125, bet: 25, equity: 0.20),  // Need 17%, have 20%
+            PotOddsScenario(pot: 120, bet: 80, equity: 0.35),  // Need 40%, have 35%
+            PotOddsScenario(pot: 150, bet: 100, equity: 0.35), // Need 40%, have 35%
+            PotOddsScenario(pot: 60, bet: 40, equity: 0.35),   // Need 40%, have 35%
+            PotOddsScenario(pot: 200, bet: 150, equity: 0.40), // Need 43%, have 40%
+            PotOddsScenario(pot: 250, bet: 125, equity: 0.30), // Need 33%, have 30%
+            PotOddsScenario(pot: 300, bet: 200, equity: 0.35), // Need 40%, have 35%
+            PotOddsScenario(pot: 180, bet: 120, equity: 0.35), // Need 40%, have 35%
+            PotOddsScenario(pot: 70, bet: 50, equity: 0.38),   // Need 42%, have 38%
+            PotOddsScenario(pot: 160, bet: 80, equity: 0.30),  // Need 33%, have 30%
+            PotOddsScenario(pot: 400, bet: 200, equity: 0.30), // Need 33%, have 30%
+            PotOddsScenario(pot: 220, bet: 110, equity: 0.30), // Need 33%, have 30%
+            PotOddsScenario(pot: 500, bet: 250, equity: 0.30), // Need 33%, have 30%
+            PotOddsScenario(pot: 130, bet: 70, equity: 0.30),  // Need 35%, have 30%
+            PotOddsScenario(pot: 85, bet: 45, equity: 0.30),   // Need 35%, have 30%
+
+            // Edge cases and marginal decisions - 10 scenarios
+            PotOddsScenario(pot: 100, bet: 25, equity: 0.20),  // Exactly at threshold: need 20%, have 20% (call)
+            PotOddsScenario(pot: 100, bet: 50, equity: 0.33),  // Exactly at threshold: need 33%, have 33% (call)
+            PotOddsScenario(pot: 200, bet: 40, equity: 0.17),  // Exactly at threshold: need 17%, have 17% (call)
+            PotOddsScenario(pot: 100, bet: 25, equity: 0.19),  // 1% below threshold (fold)
+            PotOddsScenario(pot: 100, bet: 50, equity: 0.32),  // 1% below threshold (fold)
+            PotOddsScenario(pot: 100, bet: 25, equity: 0.21),  // 1% above threshold (call)
+            PotOddsScenario(pot: 100, bet: 50, equity: 0.34),  // 1% above threshold (call)
+            PotOddsScenario(pot: 150, bet: 75, equity: 0.30),  // 3% below 33% threshold (fold)
+            PotOddsScenario(pot: 200, bet: 40, equity: 0.18),  // 1% above 17% threshold (call)
+            PotOddsScenario(pot: 125, bet: 25, equity: 0.18),  // 1% above 17% threshold (call)
         ]
 
         return scenarios.shuffled()
