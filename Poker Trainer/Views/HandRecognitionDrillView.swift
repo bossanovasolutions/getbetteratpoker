@@ -105,7 +105,7 @@ struct HandRecognitionDrillView: View {
                         // Prevent dismissing by tap
                     }
 
-                FeedbackOverlay(isCorrect: isCorrect, explanation: feedbackExplanation)
+                FeedbackOverlay(isCorrect: isCorrect, explanation: feedbackExplanation, onDismiss: nil)
                     .padding(AppSpacing.md)
             }
         }
